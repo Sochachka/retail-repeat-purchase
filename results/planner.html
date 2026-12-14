@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Повторные покупки · Online Retail</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#192e35; background:#f3f5f2; font:15px/1.5 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums }
+main { max-width:1100px; margin:auto; padding:24px 4% }
+header, .row, .filter, .legend { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+header { border-bottom:1px solid #c8d2cd; padding-bottom:18px; font-size:14px }
+header strong { font-size:17px }
+header span, p, small, label { color:#52666b }
+h1 { margin:24px 0 0; font-size:clamp(29px,4vw,45px); letter-spacing:-.045em; line-height:1.2 }
+h2 { font-size:18px; margin:0; letter-spacing:-.02em }
+p { margin:7px 0 17px }
+.filter { border-radius:14px; padding:22px 26px; background:#143a3d; color:white; margin:24px 0 16px }
+.limit { flex:1; min-width:220px; max-width:480px }
+.limit label { color:#deece5 }
+output { font-size:23px; font-weight:650 }
+input { width:100%; margin:10px 0 0; accent-color:#bde989; cursor:pointer }
+button { font:inherit; cursor:pointer; padding:9px 16px; border-radius:7px; color:inherit; background:none; border:1px solid #61817e }
+button[aria-pressed=true] { background:#e2f2c8; border-color:#e2f2c8; color:#163630; font-weight:600 }
+.cards, .charts { display:grid; gap:14px; grid-template-columns:repeat(3,1fr) }
+.cards div, article { background:white; padding:21px; border:1px solid #dfe5e0; border-radius:14px }
+.cards b { display:block; font-size:34px; letter-spacing:-.05em; margin:3px 0; color:#006e60 }
+.cards small { font-size:13px }
+.charts { grid-template-columns:1.3fr 1fr; margin-top:14px }
+article { min-width:0 }
+.legend { justify-content:flex-start; font-size:13px; margin:10px 0 15px }
+.legend span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:50%; background:var(--ink) }
+canvas { width:100%; height:244px; display:block }
+.entry { margin:22px 0 }
+.track { height:11px; background:#edf1ef; border-radius:5px; margin-top:8px }
+.track div { height:100%; border-radius:5px }
+footer { font-size:13px; margin:18px 0; color:#506369 }
+@media(max-width:730px) {
+  .cards, .charts { grid-template-columns:1fr }
+  .cards { gap:8px }
+  .cards div { padding:12px 16px }
+  .cards b { font-size:26px }
+  .filter { padding:18px }
+  .limit { min-width:100% }
+}
+</style>
+<main>
+  <header><strong>Online Retail</strong><span>Историческая проверка · 2011 год</span></header>
+  <h1>Кто купит снова за 30 дней?</h1>
+  <p id="population"></p>
+  <div class="filter">
+    <div role="group" aria-label="Месяц">
+      <button data-month="2011-10-01" aria-pressed="true">Октябрь</button>
+      <button data-month="2011-11-01" aria-pressed="false">Ноябрь</button>
+    </div>
+    <div class="limit">
+      <div class="row"><label for="budget">Лимит контактов</label><output id="number" for="budget"></output></div>
+      <input id="budget" type="range" min="50" max="800" step="50" value="300">
+    </div>
+  </div>
+  <section class="cards" aria-live="polite">
+    <div>Повторные покупатели<b id="hits"></b><small id="delta"></small></div>
+    <div>Точность списка<b id="precision"></b><small>Доля вернувшихся среди выбранных</small></div>
+    <div>Охват покупателей<b id="recall"></b><small>Доля найденных среди всех вернувшихся</small></div>
+  </section>
+  <section class="charts">
+    <article>
+      <h2>Как меняется точность с лимитом</h2>
+      <div class="legend"><span style="--ink:#007969">Бустинг</span><span style="--ink:#b25e32">Частота и давность</span></div>
+      <canvas id="chart" role="img" aria-label="Точность модели и правила отбора при лимитах от 50 до 800"></canvas>
+    </article>
+    <article>
+      <h2>Сколько покупателей в списке</h2>
+      <div id="bars"></div>
+      <small id="lift"></small>
+    </article>
+  </section>
+  <footer>Список строится по 90 дням истории. В расчёт входят клиенты с известным ID и хотя бы одной покупкой. Случайный отбор показан как математическое ожидание. Для оценки влияния рассылки нужна контрольная группа.</footer>
+</main>
+<script id="data" type="application/json">{"model": "boost_15", "defaultBudget": 300, "rows": [{"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 50, "eligible": 2145, "positives": 755, "hits": 45, "precision": 0.9, "recall": 0.059602649006622516, "lift": 2.556953642384106, "random_expected": 17.5990675990676}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 100, "eligible": 2145, "positives": 755, "hits": 80, "precision": 0.8, "recall": 0.10596026490066225, "lift": 2.272847682119205, "random_expected": 35.1981351981352}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 150, "eligible": 2145, "positives": 755, "hits": 121, "precision": 0.8066666666666666, "recall": 0.16026490066225166, "lift": 2.2917880794701984, "random_expected": 52.7972027972028}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 200, "eligible": 2145, "positives": 755, "hits": 155, "precision": 0.775, "recall": 0.2052980132450331, "lift": 2.20182119205298, "random_expected": 70.3962703962704}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 250, "eligible": 2145, "positives": 755, "hits": 176, "precision": 0.704, "recall": 0.23311258278145697, "lift": 2.0001059602649005, "random_expected": 87.995337995338}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 300, "eligible": 2145, "positives": 755, "hits": 203, "precision": 0.6766666666666666, "recall": 0.26887417218543047, "lift": 1.9224503311258276, "random_expected": 105.5944055944056}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 350, "eligible": 2145, "positives": 755, "hits": 230, "precision": 0.6571428571428571, "recall": 0.304635761589404, "lift": 1.8669820245979185, "random_expected": 123.1934731934732}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 400, "eligible": 2145, "positives": 755, "hits": 258, "precision": 0.645, "recall": 0.34172185430463575, "lift": 1.8324834437086093, "random_expected": 140.7925407925408}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 450, "eligible": 2145, "positives": 755, "hits": 273, "precision": 0.6066666666666667, "recall": 0.3615894039735099, "lift": 1.7235761589403973, "random_expected": 158.3916083916084}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 500, "eligible": 2145, "positives": 755, "hits": 284, "precision": 0.568, "recall": 0.376158940397351, "lift": 1.6137218543046354, "random_expected": 175.990675990676}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 550, "eligible": 2145, "positives": 755, "hits": 294, "precision": 0.5345454545454545, "recall": 0.3894039735099338, "lift": 1.5186754966887417, "random_expected": 193.5897435897436}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 600, "eligible": 2145, "positives": 755, "hits": 318, "precision": 0.53, "recall": 0.42119205298013246, "lift": 1.5057615894039735, "random_expected": 211.1888111888112}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 650, "eligible": 2145, "positives": 755, "hits": 334, "precision": 0.5138461538461538, "recall": 0.4423841059602649, "lift": 1.459867549668874, "random_expected": 228.7878787878788}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 700, "eligible": 2145, "positives": 755, "hits": 351, "precision": 0.5014285714285714, "recall": 0.4649006622516556, "lift": 1.424588457899716, "random_expected": 246.3869463869464}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 750, "eligible": 2145, "positives": 755, "hits": 375, "precision": 0.5, "recall": 0.4966887417218543, "lift": 1.4205298013245033, "random_expected": 263.986013986014}, {"cutoff": "2011-10-01", "method": "frequency_recency", "budget": 800, "eligible": 2145, "positives": 755, "hits": 394, "precision": 0.4925, "recall": 0.5218543046357615, "lift": 1.3992218543046357, "random_expected": 281.5850815850816}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 50, "eligible": 2145, "positives": 755, "hits": 44, "precision": 0.88, "recall": 0.05827814569536424, "lift": 2.5001324503311255, "random_expected": 17.5990675990676}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 100, "eligible": 2145, "positives": 755, "hits": 80, "precision": 0.8, "recall": 0.10596026490066225, "lift": 2.272847682119205, "random_expected": 35.1981351981352}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 150, "eligible": 2145, "positives": 755, "hits": 121, "precision": 0.8066666666666666, "recall": 0.16026490066225166, "lift": 2.2917880794701984, "random_expected": 52.7972027972028}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 200, "eligible": 2145, "positives": 755, "hits": 160, "precision": 0.8, "recall": 0.2119205298013245, "lift": 2.272847682119205, "random_expected": 70.3962703962704}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 250, "eligible": 2145, "positives": 755, "hits": 191, "precision": 0.764, "recall": 0.25298013245033113, "lift": 2.170569536423841, "random_expected": 87.995337995338}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 300, "eligible": 2145, "positives": 755, "hits": 218, "precision": 0.7266666666666667, "recall": 0.28874172185430463, "lift": 2.064503311258278, "random_expected": 105.5944055944056}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 350, "eligible": 2145, "positives": 755, "hits": 244, "precision": 0.6971428571428572, "recall": 0.32317880794701986, "lift": 1.980624408703879, "random_expected": 123.1934731934732}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 400, "eligible": 2145, "positives": 755, "hits": 264, "precision": 0.66, "recall": 0.34966887417218545, "lift": 1.8750993377483445, "random_expected": 140.7925407925408}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 450, "eligible": 2145, "positives": 755, "hits": 288, "precision": 0.64, "recall": 0.38145695364238413, "lift": 1.8182781456953643, "random_expected": 158.3916083916084}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 500, "eligible": 2145, "positives": 755, "hits": 306, "precision": 0.612, "recall": 0.4052980132450331, "lift": 1.738728476821192, "random_expected": 175.990675990676}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 550, "eligible": 2145, "positives": 755, "hits": 324, "precision": 0.5890909090909091, "recall": 0.4291390728476821, "lift": 1.6736423841059602, "random_expected": 193.5897435897436}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 600, "eligible": 2145, "positives": 755, "hits": 339, "precision": 0.565, "recall": 0.44900662251655626, "lift": 1.6051986754966885, "random_expected": 211.1888111888112}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 650, "eligible": 2145, "positives": 755, "hits": 355, "precision": 0.5461538461538461, "recall": 0.47019867549668876, "lift": 1.5516556291390726, "random_expected": 228.7878787878788}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 700, "eligible": 2145, "positives": 755, "hits": 376, "precision": 0.5371428571428571, "recall": 0.49801324503311256, "lift": 1.5260548722800378, "random_expected": 246.3869463869464}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 750, "eligible": 2145, "positives": 755, "hits": 394, "precision": 0.5253333333333333, "recall": 0.5218543046357615, "lift": 1.492503311258278, "random_expected": 263.986013986014}, {"cutoff": "2011-10-01", "method": "boost_15", "budget": 800, "eligible": 2145, "positives": 755, "hits": 411, "precision": 0.51375, "recall": 0.5443708609271524, "lift": 1.4595943708609271, "random_expected": 281.5850815850816}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 50, "eligible": 2454, "positives": 1052, "hits": 48, "precision": 0.96, "recall": 0.045627376425855515, "lift": 2.2393916349809886, "random_expected": 21.434392828035858}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 100, "eligible": 2454, "positives": 1052, "hits": 94, "precision": 0.94, "recall": 0.08935361216730038, "lift": 2.192737642585551, "random_expected": 42.868785656071715}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 150, "eligible": 2454, "positives": 1052, "hits": 136, "precision": 0.9066666666666666, "recall": 0.12927756653992395, "lift": 2.114980988593156, "random_expected": 64.30317848410758}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 200, "eligible": 2454, "positives": 1052, "hits": 174, "precision": 0.87, "recall": 0.16539923954372623, "lift": 2.0294486692015212, "random_expected": 85.73757131214343}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 250, "eligible": 2454, "positives": 1052, "hits": 212, "precision": 0.848, "recall": 0.20152091254752852, "lift": 1.97812927756654, "random_expected": 107.1719641401793}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 300, "eligible": 2454, "positives": 1052, "hits": 240, "precision": 0.8, "recall": 0.22813688212927757, "lift": 1.8661596958174906, "random_expected": 128.60635696821515}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 350, "eligible": 2454, "positives": 1052, "hits": 270, "precision": 0.7714285714285715, "recall": 0.25665399239543724, "lift": 1.7995111352525803, "random_expected": 150.04074979625102}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 400, "eligible": 2454, "positives": 1052, "hits": 306, "precision": 0.765, "recall": 0.2908745247148289, "lift": 1.7845152091254755, "random_expected": 171.47514262428686}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 450, "eligible": 2454, "positives": 1052, "hits": 339, "precision": 0.7533333333333333, "recall": 0.32224334600760457, "lift": 1.7573003802281368, "random_expected": 192.90953545232273}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 500, "eligible": 2454, "positives": 1052, "hits": 358, "precision": 0.716, "recall": 0.3403041825095057, "lift": 1.670212927756654, "random_expected": 214.3439282803586}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 550, "eligible": 2454, "positives": 1052, "hits": 382, "precision": 0.6945454545454546, "recall": 0.36311787072243346, "lift": 1.6201659177324579, "random_expected": 235.77832110839444}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 600, "eligible": 2454, "positives": 1052, "hits": 408, "precision": 0.68, "recall": 0.38783269961977185, "lift": 1.5862357414448671, "random_expected": 257.2127139364303}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 650, "eligible": 2454, "positives": 1052, "hits": 431, "precision": 0.6630769230769231, "recall": 0.4096958174904943, "lift": 1.5467592863410355, "random_expected": 278.6471067644662}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 700, "eligible": 2454, "positives": 1052, "hits": 454, "precision": 0.6485714285714286, "recall": 0.43155893536121676, "lift": 1.5129223248234656, "random_expected": 300.08149959250204}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 750, "eligible": 2454, "positives": 1052, "hits": 477, "precision": 0.636, "recall": 0.4534220532319392, "lift": 1.4835969581749051, "random_expected": 321.51589242053785}, {"cutoff": "2011-11-01", "method": "frequency_recency", "budget": 800, "eligible": 2454, "positives": 1052, "hits": 503, "precision": 0.62875, "recall": 0.4781368821292776, "lift": 1.466684885931559, "random_expected": 342.9502852485737}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 50, "eligible": 2454, "positives": 1052, "hits": 49, "precision": 0.98, "recall": 0.04657794676806084, "lift": 2.286045627376426, "random_expected": 21.434392828035858}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 100, "eligible": 2454, "positives": 1052, "hits": 96, "precision": 0.96, "recall": 0.09125475285171103, "lift": 2.2393916349809886, "random_expected": 42.868785656071715}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 150, "eligible": 2454, "positives": 1052, "hits": 137, "precision": 0.9133333333333333, "recall": 0.13022813688212928, "lift": 2.130532319391635, "random_expected": 64.30317848410758}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 200, "eligible": 2454, "positives": 1052, "hits": 179, "precision": 0.895, "recall": 0.17015209125475286, "lift": 2.0877661596958177, "random_expected": 85.73757131214343}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 250, "eligible": 2454, "positives": 1052, "hits": 215, "precision": 0.86, "recall": 0.20437262357414449, "lift": 2.0061216730038023, "random_expected": 107.1719641401793}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 300, "eligible": 2454, "positives": 1052, "hits": 250, "precision": 0.8333333333333334, "recall": 0.2376425855513308, "lift": 1.9439163498098861, "random_expected": 128.60635696821515}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 350, "eligible": 2454, "positives": 1052, "hits": 281, "precision": 0.8028571428571428, "recall": 0.2671102661596958, "lift": 1.8728245518739817, "random_expected": 150.04074979625102}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 400, "eligible": 2454, "positives": 1052, "hits": 314, "precision": 0.785, "recall": 0.2984790874524715, "lift": 1.8311692015209127, "random_expected": 171.47514262428686}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 450, "eligible": 2454, "positives": 1052, "hits": 341, "precision": 0.7577777777777778, "recall": 0.32414448669201523, "lift": 1.7676679340937897, "random_expected": 192.90953545232273}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 500, "eligible": 2454, "positives": 1052, "hits": 367, "precision": 0.734, "recall": 0.3488593155893536, "lift": 1.7122015209125476, "random_expected": 214.3439282803586}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 550, "eligible": 2454, "positives": 1052, "hits": 392, "precision": 0.7127272727272728, "recall": 0.3726235741444867, "lift": 1.6625786380919463, "random_expected": 235.77832110839444}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 600, "eligible": 2454, "positives": 1052, "hits": 422, "precision": 0.7033333333333334, "recall": 0.4011406844106464, "lift": 1.640665399239544, "random_expected": 257.2127139364303}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 650, "eligible": 2454, "positives": 1052, "hits": 448, "precision": 0.6892307692307692, "recall": 0.42585551330798477, "lift": 1.607768353319684, "random_expected": 278.6471067644662}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 700, "eligible": 2454, "positives": 1052, "hits": 475, "precision": 0.6785714285714286, "recall": 0.4515209125475285, "lift": 1.5829033134166215, "random_expected": 300.08149959250204}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 750, "eligible": 2454, "positives": 1052, "hits": 498, "precision": 0.664, "recall": 0.47338403041825095, "lift": 1.5489125475285173, "random_expected": 321.51589242053785}, {"cutoff": "2011-11-01", "method": "boost_15", "budget": 800, "eligible": 2454, "positives": 1052, "hits": 521, "precision": 0.65125, "recall": 0.49524714828897337, "lift": 1.5191706273764258, "random_expected": 342.9502852485737}]}</script>
+<script>
+const get = id => document.getElementById(id);
+const report = JSON.parse(get('data').textContent);
+const format = (n, digits = 0) => n.toLocaleString('ru-RU', {minimumFractionDigits:digits, maximumFractionDigits:digits});
+const percent = n => format(n * 100, 1) + '%';
+let month = report.rows[0].cutoff;
+get('budget').value = report.defaultBudget;
+
+function draw(series, limit) {
+  const canvas = get('chart');
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  const x = n => 42 + (width - 63) * (n - 50) / 750;
+  const y = n => 12 + (height - 43) * (1 - n);
+  ctx.font = '12px Segoe UI, sans-serif';
+  ctx.fillStyle = '#52666b';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 5; i++) {
+    ctx.fillText(i * 20 + '%', 35, y(i / 5) + 4);
+    ctx.fillStyle = '#dfe5e0';
+    ctx.fillRect(x(50), y(i / 5), x(800) - x(50), 1);
+    ctx.fillStyle = '#52666b';
+  }
+  ctx.textAlign = 'center';
+  for (const n of [50,200,400,600,800]) ctx.fillText(n, x(n), height - 7);
+  ctx.fillStyle = '#90a5a4';
+  ctx.fillRect(x(limit), y(1), 1, y(0) - y(1));
+  for (const [rows, color] of series) {
+    ctx.beginPath();
+    for (const row of rows) ctx.lineTo(x(row.budget), y(row.precision));
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    const active = rows.find(row => row.budget === limit);
+    ctx.beginPath();
+    ctx.arc(x(limit), y(active.precision), 4, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+}
+
+function render() {
+  const limit = Number(get('budget').value);
+  const rows = report.rows.filter(row => row.cutoff === month);
+  const model = rows.filter(row => row.method === report.model);
+  const rule = rows.filter(row => row.method === 'frequency_recency');
+  const best = model.find(row => row.budget === limit);
+  const baseline = rule.find(row => row.budget === limit);
+  const diff = best.hits - baseline.hits;
+  get('population').textContent = 'Клиентов с покупкой за последние 90 дней — ' + format(best.eligible)
+    + '. Из них купили снова — ' + format(best.positives) + ' (' + percent(best.positives / best.eligible) + ').';
+  get('number').textContent = limit;
+  get('hits').textContent = best.hits + ' из ' + limit;
+  get('delta').textContent = (diff > 0 ? '+' : '') + diff + ' к отбору по частоте и давности';
+  get('precision').textContent = percent(best.precision);
+  get('recall').textContent = percent(best.recall);
+  get('lift').textContent = 'В списке модели доля повторных покупателей в ' + format(best.lift, 2)
+    + ' раза выше средней по базе.';
+  get('bars').replaceChildren();
+  const bars = [['Бустинг', best.hits, '#007969'], ['Частота и давность', baseline.hits, '#b25e32'],
+                ['Случайный отбор', best.random_expected, '#7b8b98']];
+  for (const [label, hits, color] of bars) {
+    const entry = document.createElement('div');
+    entry.className = 'entry';
+    entry.innerHTML = '<div class="row"><span></span><b></b></div><div class="track"><div></div></div>';
+    entry.querySelector('span').textContent = label;
+    entry.querySelector('b').textContent = format(hits, Number.isInteger(hits) ? 0 : 1);
+    const bar = entry.querySelector('.track div');
+    bar.style.background = color;
+    bar.style.width = 100 * hits / limit + '%';
+    get('bars').append(entry);
+  }
+  draw([[rule, '#b25e32'], [model, '#007969']], limit);
+}
+const buttons = document.querySelectorAll('button[data-month]');
+for (const button of buttons) {
+  button.onclick = () => {
+    month = button.dataset.month;
+    for (const other of buttons) other.setAttribute('aria-pressed', other === button);
+    render();
+  };
+}
+get('budget').oninput = render;
+window.addEventListener('resize', render);
+render();
+</script>
+</html>

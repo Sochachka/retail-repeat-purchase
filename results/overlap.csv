@@ -1,0 +1,7 @@
+cutoff,group,size,hits
+2011-10-01,both,235,179
+2011-10-01,model_only,65,39
+2011-10-01,rule_only,65,24
+2011-11-01,both,243,212
+2011-11-01,model_only,57,38
+2011-11-01,rule_only,57,28
